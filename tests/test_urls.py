@@ -394,6 +394,13 @@ def test_urldecode():
     assert qs == "a=name%40example.com&a=456&b=7+8+9&c="
 
 
+def test_urldecode_keeps_an_encoded_plus():
+    # A '+' in the query string means a space, but a percent-encoded '%2B' is a
+    # literal plus and must survive decoding.
+    qp = hip.QueryParams("a=%2B&b=1+2")
+    assert qp.multi_dict() == {"a": ["+"], "b": ["1 2"]}
+
+
 def test_urlencode_empty():
     qs = ""
     qp = hip.QueryParams(qs)

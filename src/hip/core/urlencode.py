@@ -20,9 +20,13 @@ def urlencode(multidict: dict[str, list[str]], safe: str = SAFE) -> str:
 
 def urldecode(string: str) -> dict[str, list[str]]:
     parts = [part.partition("=") for part in string.split("&") if part]
-    pairs = [(unquote(key), unquote(val)) for key, _, val in parts]
 
-    pairs = [(k.replace("+", " "), v.replace("+", " ")) for k, v in pairs]
+    # A '+' is a space in the query string, so replace it before unquoting.
+    # Otherwise a percent-encoded '%2B', which is a literal plus, would be
+    # turned into a space along with it.
+    pairs = [(key.replace("+", " "), val.replace("+", " ")) for key, _, val in parts]
+
+    pairs = [(unquote(k), unquote(v)) for k, v in pairs]
 
     ret: dict[str, list[str]] = {}
     for k, v in pairs:
